@@ -32,12 +32,13 @@ def disparity_filter(G, weight='weight'):
                     alpha_ij_out = 1 - (k_out-1) * integrate.quad(lambda x: (1-x)**(k_out-2), 0, p_ij_out)[0]
                     N.add_edge(u, v, weight = w, alpha_out=float('%.4f' % alpha_ij_out))
                     
-            elif k_out == 1 and G.in_degree(G.successors(u)[0]) == 1:
-                #we need to keep the connection as it is the only way to maintain the connectivity of the network
-                v = G.successors(u)[0]
-                w = G[u][v][weight]
-                N.add_edge(u, v, weight = w, alpha_out=0., alpha_in=0.)
-                #there is no need to do the same for the k_in, since the link is built already from the tail
+            elif k_out == 1:
+                v = next(iter(G.successors(u)))
+                if G.in_degree(v) == 1:
+                    #we need to keep the connection as it is the only way to maintain the connectivity of the network
+                    w = G[u][v][weight]
+                    N.add_edge(u, v, weight = w, alpha_out=0., alpha_in=0.)
+                    #there is no need to do the same for the k_in, since the link is built already from the tail
             
             if k_in > 1:
                 sum_w_in = sum(np.absolute(G[v][u][weight]) for v in G.predecessors(u))
@@ -133,7 +134,7 @@ if __name__ == '__main__':
     alpha = 0.05
     G = disparity_filter(G)
     G2 = nx.Graph([(u, v, d) for u, v, d in G.edges(data=True) if d['alpha'] < alpha])
-    print 'alpha = %s' % alpha
-    print 'original: nodes = %s, edges = %s' % (G.number_of_nodes(), G.number_of_edges())
-    print 'backbone: nodes = %s, edges = %s' % (G2.number_of_nodes(), G2.number_of_edges())
-    print G2.edges(data=True)
+    print('alpha = %s' % alpha)
+    print('original: nodes = %s, edges = %s' % (G.number_of_nodes(), G.number_of_edges()))
+    print('backbone: nodes = %s, edges = %s' % (G2.number_of_nodes(), G2.number_of_edges()))
+    print(G2.edges(data=True))
